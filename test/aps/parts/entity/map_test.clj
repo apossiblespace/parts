@@ -202,7 +202,7 @@
         (is (thrown? Exception (parts-map/delete! (:id the-map) (:id user)))))
 
       (let [map-after (parts-map/fetch (:id the-map))]
-        (is map-after "Map should still exist")
+        (is (= (:id the-map) (:id map-after)) "Map should still exist")
         (is (= 1 (count (:parts map-after))) "Part should still exist")))))
 
 (deftest test-fetch-identity

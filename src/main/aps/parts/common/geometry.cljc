@@ -349,7 +349,7 @@
                  ;; Cubic derivative at t=0.5, up to a constant factor.
                  [(+ (- c1x sx) (* 2.0 (- c2x c1x)) (- tx c2x))
                   (+ (- c1y sy) (* 2.0 (- c2y c1y)) (- ty c2y))]]))
-            deg                 (* (Math/atan2 tdy tdx) (/ 180.0 Math/PI))]
+            deg (* (Math/atan2 tdy tdx) (/ 180.0 Math/PI))]
         {:x     px
          :y     py
          :angle (cond (> deg 90.0)   (- deg 180.0)

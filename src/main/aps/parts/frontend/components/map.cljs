@@ -1252,74 +1252,74 @@
                    (rf/dispatch [:ui/tool-spring-down held]))
                  (when-let [tool (toolbar/shortcut-tool (.-key e))]
                    (set-tool-mode tool))))
-             on-down        (fn [^js e]
-                              (let [k (.-key e)]
-                                (when-not (toolbar/modifier-key? k)
-                                  (let [{:keys [tool arm?]}
-                                        (toolbar/chord-step @pending-chord k)]
-                                    ;; The chord is consumed by the very
-                                    ;; next real keydown wherever it
-                                    ;; lands — keys the guards below
-                                    ;; swallow cancel it too, so a
-                                    ;; pending chord can never fire
-                                    ;; minutes later.
-                                    (reset! pending-chord false)
-                                    ;; Bare keys only: Cmd+H (hide) etc.
-                                    ;; must stay the browser's. Escape
-                                    ;; also lets ReactFlow clear the
-                                    ;; selection itself. An open modal
-                                    ;; owns the keyboard; a floating
-                                    ;; window (a non-modal dialog) does
-                                    ;; not.
-                                    (when (and (non-input-target? e)
-                                               (nil? (.querySelector
-                                                      js/document
-                                                      "dialog:modal"))
-                                               (not (or (.-metaKey e)
-                                                        (.-ctrlKey e)
-                                                        (.-altKey e))))
-                                      (let [travel-event
-                                            (and time-travelling?
-                                                 (time-travel/key-event k))]
-                                        (cond
-                                          travel-event
-                                          (rf/dispatch travel-event)
+             on-down (fn [^js e]
+                       (let [k (.-key e)]
+                         (when-not (toolbar/modifier-key? k)
+                           (let [{:keys [tool arm?]}
+                                 (toolbar/chord-step @pending-chord k)]
+                             ;; The chord is consumed by the very
+                             ;; next real keydown wherever it
+                             ;; lands — keys the guards below
+                             ;; swallow cancel it too, so a
+                             ;; pending chord can never fire
+                             ;; minutes later.
+                             (reset! pending-chord false)
+                             ;; Bare keys only: Cmd+H (hide) etc.
+                             ;; must stay the browser's. Escape
+                             ;; also lets ReactFlow clear the
+                             ;; selection itself. An open modal
+                             ;; owns the keyboard; a floating
+                             ;; window (a non-modal dialog) does
+                             ;; not.
+                             (when (and (non-input-target? e)
+                                        (nil? (.querySelector
+                                               js/document
+                                               "dialog:modal"))
+                                        (not (or (.-metaKey e)
+                                                 (.-ctrlKey e)
+                                                 (.-altKey e))))
+                               (let [travel-event
+                                     (and time-travelling?
+                                          (time-travel/key-event k))]
+                                 (cond
+                                   travel-event
+                                   (rf/dispatch travel-event)
 
-                                          ;; enter is a pure no-op
-                                          ;; without history.
-                                          (time-travel/toggle-key? k)
-                                          (rf/dispatch
-                                           (if time-travelling?
-                                             [:time-travel/exit]
-                                             [:time-travel/enter]))
+                                   ;; enter is a pure no-op
+                                   ;; without history.
+                                   (time-travel/toggle-key? k)
+                                   (rf/dispatch
+                                    (if time-travelling?
+                                      [:time-travel/exit]
+                                      [:time-travel/enter]))
 
-                                          ;; The marketing hero demo has
-                                          ;; no floating windows.
-                                          (#{"o" "O"} k)
-                                          (when-not minimal
-                                            (rf/dispatch [:conversation/toggle]))
+                                   ;; The marketing hero demo has
+                                   ;; no floating windows.
+                                   (#{"o" "O"} k)
+                                   (when-not minimal
+                                     (rf/dispatch [:conversation/toggle]))
 
-                                          tool
-                                          (set-tool-mode tool)
+                                   tool
+                                   (set-tool-mode tool)
 
-                                          ;; No chords in Time-travel —
-                                          ;; the Part tools don't exist
-                                          ;; there.
-                                          arm?
-                                          (when-not time-travelling?
-                                            (reset! pending-chord true))
+                                   ;; No chords in Time-travel —
+                                   ;; the Part tools don't exist
+                                   ;; there.
+                                   arm?
+                                   (when-not time-travelling?
+                                     (reset! pending-chord true))
 
-                                          :else
-                                          (route-tool-key e))))))))
+                                   :else
+                                   (route-tool-key e))))))))
              ;; Release is unguarded: wherever focus went mid-hold, the
              ;; hold must end. Window blur too, or a Cmd-Tab away leaves
              ;; the canvas stuck in Hand.
-             on-up          (fn [^js e]
-                              (when (toolbar/spring-tool (.-key e))
-                                (rf/dispatch [:ui/tool-spring-up])))
-             on-blur        (fn [_e]
-                              (reset! pending-chord false)
-                              (rf/dispatch [:ui/tool-spring-up]))]
+             on-up   (fn [^js e]
+                       (when (toolbar/spring-tool (.-key e))
+                         (rf/dispatch [:ui/tool-spring-up])))
+             on-blur (fn [_e]
+                       (reset! pending-chord false)
+                       (rf/dispatch [:ui/tool-spring-up]))]
          (.addEventListener js/document "keydown" on-down)
          (.addEventListener js/document "keyup" on-up)
          (.addEventListener js/window "blur" on-blur)

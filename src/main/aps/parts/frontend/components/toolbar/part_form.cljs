@@ -76,7 +76,7 @@
 
         ;; The notes window (ADR-0017) owns this Part's notes while it is
         ;; open on them: the quick editor below is disabled.
-        notes-scope?                                                     (= id (uix.rf/use-subscribe [:notes/scope-id]))
+        notes-scope? (= id (uix.rf/use-subscribe [:notes/scope-id]))
 
         notes-in-window?
         (and (uix.rf/use-subscribe [:ui/window-open? :notes]) notes-scope?)
